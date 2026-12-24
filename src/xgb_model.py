@@ -21,7 +21,7 @@ prep = ColumnTransformer(
     [("cat", OneHotEncoder(handle_unknown="ignore"), cat_cols)],
     remainder="passthrough",
 )
-model = Pipeline([("prep", prep), ("clf", XGBClassifier(n_estimators=300, max_depth=4, learning_rate=0.05, eval_metric="auc"))])
+model = Pipeline([("prep", prep), ("clf", XGBClassifier(n_estimators=100, max_depth=2, learning_rate=0.05, eval_metric="auc"))])
                                    
 model.fit(X_train, y_train)
 
@@ -34,8 +34,10 @@ print("lift top 20%:", round(lift, 2))
 
 mlflow.set_tracking_uri("sqlite:///mlflow.db")
 mlflow.set_experiment("term-deposit")
-with mlflow.start_run(run_name="xgb-no-macro"):
+with mlflow.start_run(run_name="xgb-shallow-no-macro"):
     mlflow.log_param("model", "xgboost")
     mlflow.log_param("features", "all except duration and macro columns")
+    mlflow.log_param("n_estimators", 100)
+    mlflow.log_param("max_depth", 2)
     mlflow.log_metric("valid_auc", auc)
     mlflow.log_metric("valid_lift_top20", lift)
