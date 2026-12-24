@@ -5,3 +5,4 @@ __pycache__/
 .env
 mlruns/
 .ipynb_checkpoints/
+mlflow.db

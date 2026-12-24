@@ -32,3 +32,12 @@ base_rate = y_valid.mean()
 print("top 20% yes rate:", round(top_rate, 4))
 print("base yes rate:", round(base_rate, 4))
 print("lift:", round(top_rate / base_rate, 2))
+
+import mlflow
+
+mlflow.set_experiment("term-deposit")
+with mlflow.start_run(run_name="logreg-baseline"):
+    mlflow.log_param("model", "logistic_regression")
+    mlflow.log_param("features", "all except duration")
+    mlflow.log_metric("valid_auc", roc_auc_score(y_valid, scores))
+    mlflow.log_metric("valid_lift_top20", top_rate / base_rate)
