@@ -1,6 +1,6 @@
 # Model card: term-deposit call prioritisation
 
-**Status:** working draft. The 2010 test year has not been used yet; every number below comes from the 2009 validation year unless stated.
+**Status:** working draft. Numbers come from the 2009 validation year unless stated. The 2010 test year was used once, at the end (see Final test).
 
 ## What the model does
 
@@ -14,7 +14,7 @@ UCI Bank Marketing, file `bank-additional-full.csv`, 41,188 calls from a Portugu
 | --- | --- | --- |
 | Train (2008) | 27,690 | 4.8% |
 | Validation (2009) | 11,440 | 19.5% |
-| Test (2010, not used yet) | 2,058 | 52.1% |
+| Test (2010, used once) | 2,058 | 52.1% |
 
 ## Model
 
@@ -35,6 +35,19 @@ UCI Bank Marketing, file `bank-additional-full.csv`, 41,188 calls from a Portugu
 | XGBoost, 100 trees, depth 2, with macro | 0.627 | 1.63 |
 
 Lift 1.97 means the top 20% of clients contain about twice the yes rate of the whole year. The model was chosen from six runs on 11,440 rows, so gaps of about 0.01 in AUC should not be trusted.
+
+## Final test on 2010 (used once)
+
+The chosen model was refit on 2008 and 2009 together (39,130 rows) and scored on 2010 a single time. Nothing was changed after seeing this result.
+
+| Measure | Result |
+| --- | --- |
+| Rows and yes rate | 2,058 rows, 52.1% yes |
+| ROC-AUC | 0.673 (95% range from 1,000 bootstrap resamples: 0.649 to 0.697) |
+| Lift, top 20% | 1.44 (the highest possible lift at a 52.1% yes rate is 1.92) |
+| Average predicted score against real yes rate | 29.5% against 52.1% |
+
+The ranking quality is close to what the validation year showed (AUC 0.703), but the probabilities are far too low again, because the yes rate kept rising. 2010 is a small, unusual year, so it is a stress test and not a promise for other periods.
 
 ## An important caveat: most of the score comes from the month
 
@@ -66,6 +79,6 @@ Calling the top 60% reaches 81% of the yes answers and about 98% of the best net
 ## Limits
 
 - One bank, one country, 2008 to 2010, and a financial crisis period. The yes rate moved from 4.8% to 52.1% across the three years, so the model should be refit and re-checked often.
-- The 2010 test year is small (2,058 rows) and unusual (52% yes). It will be reported once, with a confidence interval, as a stress test.
+- The 2010 test year is small (2,058 rows) and unusual (52% yes). It was used once, with a confidence interval, as a stress test.
 - No real cost or revenue data. All money figures are assumptions.
 - Not a basis for deciding anything about an individual client beyond who to call first.
